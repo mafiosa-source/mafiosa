@@ -53,7 +53,7 @@ export type Candidate = {
   monthlySalary?: string;
   remarks?: string;
   notes?: string;
-  status: "Available" | "Reserved" | "Deployed";
+  status: "Available" | "Reserved" | "Deployed" | "Cancelled";
   createdAt: string;
   // Recruitment pipeline (additive)
   sponsorId?: string;

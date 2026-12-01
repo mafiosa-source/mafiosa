@@ -822,6 +822,7 @@ export function CandidateForm({ editId }: { editId?: string }) {
                     <SelectItem value="Available">Available</SelectItem>
                     <SelectItem value="Reserved">Reserved</SelectItem>
                     <SelectItem value="Deployed">Deployed</SelectItem>
+                    <SelectItem value="Cancelled"><span className="text-destructive">Cancelled</span></SelectItem>
                   </SelectContent>
                 </Select>
               </Field>

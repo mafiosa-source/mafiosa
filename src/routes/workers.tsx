@@ -54,6 +54,7 @@ const STATUS_DOT: Record<string, string> = {
   Available: "bg-emerald-500",
   Reserved: "bg-amber-500",
   Deployed: "bg-slate-400",
+  Cancelled: "bg-destructive",
   Unavailable: "bg-rose-500",
 };
 
@@ -212,6 +213,7 @@ function WorkersPage() {
                 <SelectItem value="Available">Available</SelectItem>
                 <SelectItem value="Reserved">Reserved</SelectItem>
                 <SelectItem value="Deployed">Deployed</SelectItem>
+                <SelectItem value="Cancelled"><span className="text-destructive">Cancelled</span></SelectItem>
               </SelectContent>
             </Select>
             <span className="ml-auto text-xs text-muted-foreground">{filtered.length} of {candidates.length}</span>
