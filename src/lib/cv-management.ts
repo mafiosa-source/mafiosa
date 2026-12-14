@@ -414,6 +414,18 @@ export async function updateCandidate(id: string, patch: Partial<CandidateInput>
   }
 }
 
+/** Update only the CV status and require a returned row to confirm permission/success. */
+export async function updateCandidateStatus(id: string, status: Candidate["status"]): Promise<Candidate["status"]> {
+  const { data, error } = await supabase
+    .from("candidates")
+    .update({ status })
+    .eq("id", id)
+    .select("status")
+    .single();
+  if (error) throw error;
+  return data.status as Candidate["status"];
+}
+
 export async function deleteCandidate(id: string): Promise<void> {
   const { error } = await supabase.from("candidates").delete().eq("id", id);
   if (error) throw error;

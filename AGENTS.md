@@ -20,3 +20,4 @@
 - Public worker cards and CV dialogs share the preview skill formatter; full ERP and printable CV skills remain untouched to preserve source detail.
 - CV JPG export renders the shared preview at paper width in the browser and prepares the file before downloading, preserving the selected letterhead and mobile download activation.
 - CV remarks generation uses reviewed profile facts through an authenticated server function; preview summaries are ephemeral and existing candidate records change only through explicit form saving.
+- Internal CV card status controls use a status-only mutation with a returned row to confirm success; retain the previous status on failure and keep the existing administrator-only edit access.

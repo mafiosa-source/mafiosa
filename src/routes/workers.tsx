@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { AppLayout, PageHeader } from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +30,7 @@ import {
   getCandidate,
   getUploaderName,
   deleteCandidate,
+  updateCandidateStatus,
   countryFlag,
   countryName,
   formatDate,
@@ -45,6 +47,10 @@ export const Route = createFileRoute("/workers")({
     meta: [
       { title: "CV / Workers · Alhakeem Group ERP" },
       { name: "description", content: "Browse and manage domestic worker CVs." },
+      { property: "og:title", content: "CV / Workers · Alhakeem Group ERP" },
+      { property: "og:description", content: "Browse worker CVs and manage candidate status." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: WorkersPage,
@@ -280,6 +286,14 @@ function WorkersPage() {
                         {c.age ? `${c.age} yrs` : "—"} · {c.experienceYears}y exp
                       </span>
                     </div>
+                    {isAdmin && (
+                      <CandidateStatusSelect
+                        candidate={c}
+                        onSaved={(status) => setCandidates((prev) => prev.map((candidate) =>
+                          candidate.id === c.id ? { ...candidate, status } : candidate,
+                        ))}
+                      />
+                    )}
                     <div className="flex gap-1.5 pt-1">
                       <Button
                         size="sm"
@@ -340,6 +354,48 @@ function WorkersPage() {
         </SheetContent>
       </Sheet>
     </AppLayout>
+  );
+}
+
+function CandidateStatusSelect({ candidate, onSaved }: {
+  candidate: Candidate;
+  onSaved: (status: Candidate["status"]) => void;
+}) {
+  const mutation = useMutation({
+    mutationFn: (status: Candidate["status"]) => updateCandidateStatus(candidate.id, status),
+    onSuccess: (status) => {
+      onSaved(status);
+      toast.success(`${candidate.fullName}: status updated to ${status}`);
+    },
+    onError: () => toast.error("Could not update status. Your previous status is unchanged. Please try again."),
+  });
+
+  return (
+    <div className="flex min-w-0 items-center gap-2 pt-1">
+      <span className="text-xs text-muted-foreground">Status</span>
+      <Select
+        value={candidate.status}
+        disabled={mutation.isPending}
+        onValueChange={(status: Candidate["status"]) => {
+          if (status !== candidate.status) mutation.mutate(status);
+        }}
+      >
+        <SelectTrigger
+          aria-label={`Status for ${candidate.fullName} (${candidate.candidateCode})`}
+          aria-busy={mutation.isPending}
+          className={cn("h-8 min-w-0 flex-1 text-xs", candidate.status === "Cancelled" && "text-destructive")}
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="Available">Available</SelectItem>
+          <SelectItem value="Reserved">Reserved</SelectItem>
+          <SelectItem value="Deployed">Deployed</SelectItem>
+          <SelectItem value="Cancelled" className="text-destructive">Cancelled</SelectItem>
+        </SelectContent>
+      </Select>
+      {mutation.isPending && <Loader2 aria-label="Saving status" className="h-3.5 w-3.5 shrink-0 animate-spin" />}
+    </div>
   );
 }
 
